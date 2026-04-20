@@ -1,4 +1,4 @@
-﻿package com.silentwords.app.controller;
+package com.silentwords.app.controller;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

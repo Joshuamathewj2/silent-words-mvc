@@ -1,4 +1,4 @@
-﻿package com.silentwords.app.config;
+package com.silentwords.app.config;
 
 import org.springframework.context.annotation.Configuration;
 

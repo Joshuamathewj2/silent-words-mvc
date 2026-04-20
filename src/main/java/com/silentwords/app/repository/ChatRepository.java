@@ -1,4 +1,4 @@
-﻿package com.silentwords.app.repository;
+package com.silentwords.app.repository;
 
 import com.silentwords.app.model.ChatMessage;
 import org.springframework.data.jpa.repository.JpaRepository;

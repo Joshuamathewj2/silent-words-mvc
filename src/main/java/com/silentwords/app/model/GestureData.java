@@ -1,4 +1,4 @@
-﻿package com.silentwords.app.model;
+package com.silentwords.app.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

@@ -1,11 +1,7 @@
 import { motion } from "framer-motion";
 import { Play, Hand, Sparkles, Activity } from "lucide-react";
 
-interface DashboardProps {
-  onStartRecognition: () => void;
-}
-
-export function Dashboard({ onStartRecognition }: DashboardProps) {
+export function Dashboard() {
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-slate-950 via-purple-950 to-slate-900">
       {/* Animated Background */}
@@ -117,7 +113,15 @@ export function Dashboard({ onStartRecognition }: DashboardProps) {
             className="flex justify-center"
           >
             <motion.button
-              onClick={onStartRecognition}
+              onClick={async () => {
+                try {
+                  const res = await fetch("http://localhost:5000/start-recognition", { method: "POST" });
+                  const data = await res.json();
+                  console.log("[Start Recognition]", data);
+                } catch (e) {
+                  console.error("[Start Recognition] Failed to reach launcher:", e);
+                }
+              }}
               className="relative group"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}

@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { LoginPage } from "./components/LoginPage";
 import { Dashboard } from "./components/Dashboard";
-import { CameraRecognition } from "./components/CameraRecognition";
 
-type Screen = "login" | "dashboard" | "camera";
+type Screen = "login" | "dashboard";
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<Screen>(
@@ -16,10 +15,7 @@ export default function App() {
         <LoginPage onLogin={() => setCurrentScreen("dashboard")} />
       )}
       {currentScreen === "dashboard" && (
-        <Dashboard onStartRecognition={() => setCurrentScreen("camera")} />
-      )}
-      {currentScreen === "camera" && (
-        <CameraRecognition onStop={() => setCurrentScreen("dashboard")} />
+        <Dashboard />
       )}
     </div>
   );

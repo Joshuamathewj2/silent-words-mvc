@@ -10,10 +10,34 @@ export function LoginPage({ onLogin }: LoginPageProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onLogin();
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("http://localhost:5000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: email, password }), // using email field as username
+      });
+
+      const data = await response.json();
+
+      if (response.status === 200 && data.status === "success") {
+        onLogin();
+      } else {
+        alert("Invalid username or password");
+        setError(data.message || "Invalid username or password");
+      }
+    } catch (err) {
+      setError("Server connection failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -102,6 +126,16 @@ export function LoginPage({ onLogin }: LoginPageProps) {
               </p>
             </motion.div>
 
+            {error && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                className="mb-4 p-3 bg-red-500/20 border border-red-500/50 rounded-xl text-red-200 text-sm text-center"
+              >
+                {error}
+              </motion.div>
+            )}
+
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Email Input */}
@@ -111,16 +145,16 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                 transition={{ delay: 0.4 }}
               >
                 <label htmlFor="email" className="block text-gray-300 mb-2 text-sm">
-                  Email
+                  Username
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                   <input
                     id="email"
-                    type="email"
+                    type="text"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email"
+                    placeholder="Enter your username"
                     className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
                     required
                   />
@@ -170,9 +204,12 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                 transition={{ delay: 0.6 }}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white py-3 rounded-xl hover:shadow-lg hover:shadow-blue-500/50 transition-all duration-300"
+                disabled={loading}
+                className={`w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white py-3 rounded-xl hover:shadow-lg hover:shadow-blue-500/50 transition-all duration-300 ${
+                  loading ? "opacity-70 cursor-not-wait" : ""
+                }`}
               >
-                Login
+                {loading ? "Logging in..." : "Login"}
               </motion.button>
 
               {/* Create Account Link */}

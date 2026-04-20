@@ -1,0 +1,5 @@
+conda create -n signlang38 python=3.8 -y
+conda activate signlang38
+pip install tensorflow==2.4.1 keras==2.4.3
+python Application.py
+pip install opencv-python pillow numpy

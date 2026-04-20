@@ -105,33 +105,31 @@ export function CameraRecognition({ onStop }: CameraRecognitionProps) {
         ctx.putImageData(imageData, 0, 0);
         // --------------------------------------------
 
-        // Convert to base64
-        const imageBase64 = canvas.toDataURL('image/jpeg', 0.8);
+        // Convert canvas to blob (multipart file upload for FastAPI)
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          const formData = new FormData();
+          formData.append('file', blob, 'frame.jpg');
 
-        try {
-          const response = await fetch('/api/predict', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ image: imageBase64 }),
-          });
+          try {
+            const response = await fetch('http://localhost:8000/predict', {
+              method: 'POST',
+              body: formData,
+            });
 
-          if (response.ok) {
-            const data = await response.json();
-            setConfidence(data.confidence || 0);
-
-            const newSentence = data.sentence || "";
-            if (newSentence !== combinedSentence) {
-              setCombinedSentence(newSentence);
-              setDetectedText(newSentence ? newSentence.split(" ") : []);
+            if (response.ok) {
+              const data = await response.json();
+              const letter = data.prediction || "";
+              // Accumulate letters into a sentence word by word
+              if (letter && letter !== "blank") {
+                setCurrentWord(prev => prev + letter);
+                setConfidence(85); // FastAPI doesn't return confidence, use fixed value
+              }
             }
-
-            setCurrentWord(data.word || "");
+          } catch (error) {
+            // Ignore transient network errors
           }
-        } catch (error) {
-          // Ignore transient network errors
-        }
+        }, 'image/jpeg', 0.8);
       }
     };
 
@@ -140,7 +138,7 @@ export function CameraRecognition({ onStop }: CameraRecognitionProps) {
     }
 
     return () => clearInterval(intervalId);
-  }, [isRecognizing, combinedSentence]);
+  }, [isRecognizing]);
 
 
   const handleReset = async () => {
@@ -148,9 +146,6 @@ export function CameraRecognition({ onStop }: CameraRecognitionProps) {
     setConfidence(0);
     setCombinedSentence("");
     setCurrentWord("");
-    try {
-      await fetch('/api/reset', { method: 'POST' });
-    } catch (e) { console.error(e); }
   };
 
   const handleStop = () => {

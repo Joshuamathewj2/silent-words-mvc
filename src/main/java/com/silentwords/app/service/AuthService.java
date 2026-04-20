@@ -1,4 +1,4 @@
-﻿package com.silentwords.app.service;
+package com.silentwords.app.service;
 
 import org.springframework.stereotype.Service;
 

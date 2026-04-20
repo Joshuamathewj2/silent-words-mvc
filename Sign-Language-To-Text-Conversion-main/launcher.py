@@ -21,7 +21,7 @@ APPLICATION_PY = os.path.join(BASE_DIR, "run_app.py")
 db_config = {
     'host': 'localhost',
     'user': 'root',
-    'password': 'Joshua@123',   # must be correct
+    'password': '',   # must be correct
     'database': 'login_db',
     'port': 3306
 }
